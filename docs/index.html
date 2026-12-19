@@ -17,91 +17,30 @@ svg{width:100%;display:block;overflow:visible}svg text{font-size:11px;fill:var(-
 details{margin-top:8px;font-size:12px;color:var(--tx2)}table{border-collapse:collapse;margin-top:6px}td,th{border-bottom:1px solid var(--grid);padding:3px 10px;text-align:right}td:first-child,th:first-child{text-align:left}
 #tip{position:fixed;pointer-events:none;background:#191919;color:#fff;padding:6px 9px;border-radius:6px;font-size:12px;display:none;z-index:9}
 li{margin:6px 0}
-.estado{padding:10px 14px;border-radius:8px;background:#fff3cd;margin:12px 0}
-td.l,th.l{text-align:left}
-:root{--bg:#eef2f7;--s3:#2a9d5c;--s4:#7b4fd0;--s5:#17a2a2;--s6:#d64550}
-.layout{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
-.lat{background:#0b1f33;color:#fff;padding:22px 16px;position:sticky;top:0;align-self:start;height:100vh;overflow:auto}
-.lat h1{font-size:19px;margin:0 0 4px;color:#fff}.lat .sub2{color:#8fa6bf;font-size:12px;margin-bottom:20px}
-.lat h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7f95ad;margin:24px 0 10px}
-.lat label{color:#9db1c7}
-.nav{display:flex;flex-direction:column;gap:3px}
-.nav a{padding:10px 12px;text-decoration:none;color:#c3d1e0;border-radius:8px;border-left:3px solid transparent;display:flex;align-items:center;gap:10px}
-.nav a i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
-.nav a:hover{background:rgba(255,255,255,.08);color:#fff}.nav a.on{background:#1f4e8c;color:#fff;font-weight:600;border-left-color:#f47230}
-.panelf>div{margin-bottom:10px}.panelf select,.panelf button{width:100%;min-width:0}
-.panelf select{background:#fff;color:#191919;border-color:#3a5a7c}
-.panelf button{margin-top:6px;background:#f47230;color:#fff;border:0;font-weight:600}.panelf button:hover{background:#e0611f}
-main{max-width:none;margin:0;padding:22px 26px}
-.pghead{margin:0 0 14px}.pghead h2{font-size:22px;margin:0}.pghead p{margin:4px 0 0;color:var(--tx2)}
-.card{border:1px solid #e3e9f1}
-.card h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ac,#257de0);margin-right:8px}
-.kpi{border:0}.kpi b{font-size:26px}
-.pg{display:none}.pg.on{display:block}
-.tabla-scroll{overflow-x:auto}.tabla-scroll table{width:100%}
-th{background:#f3f6fa}
-th.ord{cursor:pointer;user-select:none}th.ord:hover{color:var(--s1)}
-input[type=search]{font:inherit;padding:6px 10px;border:1px solid #ccc;border-radius:6px;min-width:260px;background:#fff}
-.nota{color:var(--tx2);font-size:12px;margin:8px 0 0}
-.leg i{border-radius:50%}
-@media(max-width:820px){.layout{grid-template-columns:1fr}.lat{position:static;height:auto}.nav{flex-direction:row;flex-wrap:wrap}}</style></head><body><div class="layout"><aside class="lat">
-<h1>Apps de Google Play</h1><div class="sub2">Pipeline de datos end-to-end</div>
-<nav class="nav" id="nav"></nav>
-<div class="panelf" id="filtros"><h3>Filtros</h3>
+.estado{padding:10px 14px;border-radius:8px;background:#fff3cd;margin:12px 0}.pie{color:var(--tx2);font-size:12px;margin-top:14px}
+.flujo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--tx2);margin-top:6px}.flujo b{background:#fff;border:1px solid var(--grid);border-radius:6px;padding:3px 8px;color:var(--tx)}
+td.l,th.l{text-align:left}</style></head><body><main>
+<h1>Apps de Google Play</h1>
+<div class="sub" id="sub">Cargando datos…</div>
+<div class="flujo"><b>Kaggle API</b>→<b>01 Extracción</b>→<b>02 Limpieza</b>→<b>03 SQLite + Excel</b>→<b>04 KPIs + CSV</b>→<b>Este dashboard</b></div>
+<div id="estado"></div>
+<div class="filtros">
 <div><label for="fc">Categoría</label><select id="fc"></select></div>
 <div><label for="ft">Tipo</label><select id="ft"><option value="">Todos</option><option value="0">Gratis</option><option value="1">De pago</option></select></div>
 <div><label for="fr">Clasificación</label><select id="fr"></select></div>
 <button id="rs">Limpiar filtros</button></div>
-</aside><main>
-<div id="estado"></div>
-
-<section class="pg" id="pg-resumen">
-<div class="pghead"><h2>Resumen</h2><p>El mercado de apps de un vistazo. Cambia los filtros de la izquierda y todo se recalcula.</p></div>
 <div class="kpis" id="kpis"></div>
 <div class="grid">
-<div class="card" style="--ac:#257de0"><h2>Top 10 categorías por número de apps</h2><div id="cat"></div></div><div class="card" style="--ac:#f47230"><h2>Top 10 categorías por instalaciones (millones, mínimo)</h2><div id="ins"></div></div><div class="card" style="--ac:#7b4fd0"><h2>Apps por rango de instalaciones mínimas</h2><div id="rango"></div></div><div class="card" style="--ac:#17a2a2"><h2>Top 10 apps más instaladas</h2><div class="tabla-scroll" id="topins"></div></div><div class="card ancho" style="--ac:#2a9d5c"><h2>Conclusiones de la selección</h2><ul id="con"></ul></div>
-</div></section>
-
-<section class="pg" id="pg-categorias">
-<div class="pghead"><h2>Categorías</h2><p>Dónde hay más oferta y dónde más demanda. Los colores de la tabla marcan los valores altos.</p></div>
-<div class="grid">
-<div class="card ancho" style="--ac:#257de0"><h2>Todas las categorías (clic en un encabezado para ordenar)</h2><div class="tabla-scroll" id="tcat"></div></div><div class="card" style="--ac:#7b4fd0"><h2>Apps por clasificación de contenido</h2><div id="cla"></div></div><div class="card" style="--ac:#2a9d5c"><h2>Top 10 categorías por reseñas (millones)</h2><div id="res"></div></div>
-</div></section>
-
-<section class="pg" id="pg-tipo">
-<div class="pghead"><h2>Gratis vs pago</h2><p>Comparación del modelo de precio con medianas, que resisten mejor a las apps gigantes.</p></div>
-<div class="grid">
-<div class="card ancho" style="--ac:#2a9d5c"><h2>Gratis vs de pago</h2><div class="tabla-scroll" id="ttipo"></div><p class="nota">Las instalaciones son un mínimo publicado por la tienda. La diferencia es una asociación, no prueba que el precio sea la causa.</p></div><div class="card" style="--ac:#f47230"><h2>Distribución del precio (apps de pago, US$)</h2><div id="pre"></div></div><div class="card" style="--ac:#257de0"><h2>Apps por año de última actualización</h2><div class="leg"><span><i style="background:#2a9d5c"></i>Gratis</span><span><i style="background:#f47230"></i>De pago</span></div><div id="anio"></div></div><div class="card ancho" style="--ac:#d64550"><h2>Top 10 apps de pago más instaladas</h2><div class="tabla-scroll" id="toppago"></div></div>
-</div></section>
-
-<section class="pg" id="pg-calidad_apps">
-<div class="pghead"><h2>Calificación y tamaño</h2><p>¿Importa la calidad percibida o el peso de la app? Distribuciones y comparaciones.</p></div>
-<div class="grid">
-<div class="card" style="--ac:#17a2a2"><h2>Distribución de calificaciones</h2><div id="cal"></div></div><div class="card" style="--ac:#7b4fd0"><h2>Distribución de tamaño (MB; incluye valores imputados)</h2><div id="tam"></div></div><div class="card" style="--ac:#257de0"><h2>Calificación media por año de última actualización</h2><div class="tabla-scroll" id="calanio"></div></div><div class="card" style="--ac:#f47230"><h2>Calificación por clasificación de contenido</h2><div class="tabla-scroll" id="calcla"></div></div>
-</div></section>
-
-<section class="pg" id="pg-explorador">
-<div class="pghead"><h2>Explorador de apps</h2><p>Busca una app concreta y compárala con las demás.</p></div>
-<div class="card" style="--ac:#17a2a2">
-<div class="filtros" style="margin-top:0">
-<div><label for="bq">Buscar por nombre</label><input type="search" id="bq" placeholder="Ej.: WhatsApp, Maps, Juego…"></div>
-<div><label for="bo">Ordenar por</label><select id="bo"><option value="9">Reseñas</option><option value="4">Instalaciones</option><option value="3">Calificación</option><option value="5">Precio</option></select></div>
-</div>
-<div id="bcount" class="nota"></div>
-<div class="tabla-scroll" id="tapps"></div>
-</div></section>
-
-<section class="pg" id="pg-datos">
-<div class="pghead"><h2>Calidad de datos</h2><p>Cuántas filas se perdieron en cada paso, por qué y de dónde vienen los datos.</p></div>
-<div class="grid">
-<div class="card" style="--ac:#2a9d5c"><h2>Calidad de datos: del origen al dashboard</h2><div id="cal2"></div></div><div class="card" style="--ac:#257de0"><h2>Filas que quedan tras cada regla</h2><div id="casc"></div></div><div class="card" style="--ac:#7b4fd0"><h2>Origen y trazabilidad</h2><ul id="origen"></ul></div><div class="card" style="--ac:#f47230"><h2>Reglas de limpieza aplicadas</h2><ul>
-<li>Se elimina la fila corrupta del origen y las apps duplicadas (se conserva el registro con más reseñas).</li>
-<li>Se eliminan las filas con valores nulos en los campos clave.</li>
-<li>Valores extremos (método IQR) solo en calificación y en precio de las apps de pago. Reseñas e instalaciones no se recortan, porque son muy asimétricas y se perderían las apps más populares.</li>
-<li>Tamaños “Varía según el dispositivo”: se imputan con la mediana de su categoría y quedan marcados en el modelo.</li></ul></div>
-</div></section>
-
-</main></div><div id="tip"></div>
+<div class="card"><h2>Top 10 categorías por número de apps</h2><div id="cat"></div></div>
+<div class="card"><h2>Top 10 categorías por instalaciones (millones, mínimo)</h2><div id="ins"></div></div>
+<div class="card"><h2>Distribución de calificaciones</h2><div id="cal"></div></div>
+<div class="card"><h2>Distribución de tamaño (MB; incluye valores imputados)</h2><div id="tam"></div></div>
+<div class="card ancho"><h2>Apps por año de última actualización</h2><div class="leg"><span><i style="background:var(--s1)"></i>Gratis</span><span><i style="background:var(--s2)"></i>De pago</span></div><div id="anio"></div></div>
+<div class="card"><h2>Apps por clasificación de contenido</h2><div id="cla"></div></div>
+<div class="card"><h2>Conclusiones de la selección</h2><ul id="con"></ul></div>
+<div class="card"><h2>Top 10 apps por reseñas</h2><div id="top"></div></div>
+<div class="card"><h2>Calidad de datos: del origen al dashboard</h2><div id="cal2"></div></div>
+</div><div class="pie" id="pie"></div></main><div id="tip"></div>
 <script>
 const $=i=>document.getElementById(i), f=n=>n.toLocaleString('es-PE'), pct=(a,b)=>b?(a*100/b).toFixed(1)+'%':'—';
 function opt(s,v,t){const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)}
@@ -116,8 +55,8 @@ function tabla(box,cab,filas){const d=document.createElement('details'),s=docume
  [cab,...filas].forEach((r,i)=>{const tr=t.insertRow();r.forEach(v=>{const c=document.createElement(i?'td':'th');c.textContent=v;tr.appendChild(c)})});d.appendChild(t);box.appendChild(d)}
 function vacio(box){box.textContent='Sin datos para esta selección.'}
 function svg(box,h){box.textContent='';const W=Math.max(box.clientWidth,280);return[el(box,'svg',{viewBox:`0 0 ${W} ${h}`,height:h}),W]}
-function horiz(id,items,cab,col){const box=$(id);if(!items.length)return vacio(box);const[s,W]=svg(box,items.length*26),L=150,mx=Math.max(1,...items.map(i=>i[1]));
- items.forEach(([n,v],i)=>{const w=(W-L-50)*v/mx;txt(s,L-8,i*26+16,n.length>25?n.slice(0,24)+'…':n,'end');bar(s,L,i*26+4,w,18,(col||'var(--s1)'),`${n}: ${f(v)}`,true);txt(s,L+w+6,i*26+17,f(v))});
+function horiz(id,items,cab){const box=$(id);if(!items.length)return vacio(box);const[s,W]=svg(box,items.length*26),L=150,mx=Math.max(1,...items.map(i=>i[1]));
+ items.forEach(([n,v],i)=>{const w=(W-L-50)*v/mx;txt(s,L-8,i*26+16,n.length>25?n.slice(0,24)+'…':n,'end');bar(s,L,i*26+4,w,18,'var(--s1)',`${n}: ${f(v)}`,true);txt(s,L+w+6,i*26+17,f(v))});
  tabla(box,[cab,'Títulos'],items)}
 function cols(id,labels,series,names,colors,cab){const box=$(id),tot=labels.map((_,i)=>series.reduce((a,s)=>a+s[i],0));if(!tot.some(v=>v))return vacio(box);
  const H=220,[s,W]=svg(box,H),L=38,B=20,mx=Math.max(...tot),paso=(W-L)/labels.length,an=Math.min(paso-2,46);
@@ -134,28 +73,25 @@ function csv(t){const out=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){c
  else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';if(r.length>1||r[0]!=='')out.push(r);r=[]}else c+=ch}
  if(c!==''||r.length){r.push(c);out.push(r)}return out}
 const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u+' → HTTP '+r.status);return r});
-const COL=['#257de0','#2a9d5c','#f47230','#7b4fd0','#17a2a2','#d64550'];
-const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`};
-const tinte=(v,mn,mx,h)=>hexA(h,mx>mn?0.06+0.38*(v-mn)/(mx-mn):0.1);
-let D,MAN,CAL,R=[],PAGINA='resumen',ORD={col:1,dir:-1};
+let D,NE=-1;
 const suma=(a,i)=>a.reduce((x,r)=>x+r[i],0), media=(a,i)=>a.length?suma(a,i)/a.length:0;
-const mediana=(a,i)=>{if(!a.length)return 0;const v=a.map(r=>r[i]).sort((x,y)=>x-y),m=v.length>>1;return v.length%2?v[m]:(v[m-1]+v[m])/2};
 function grupo(rows,i,nombres,val){const m=new Map;rows.forEach(r=>m.set(r[i],(m.get(r[i])||0)+val(r)));return[...m].map(([k,v])=>[nombres[k],v]).sort((a,b)=>b[1]-a[1])}
-function tablaSimple(box,cab,filas,ord){box.textContent='';if(!filas.length)return vacio(box);const tb=document.createElement('table');
- const tr0=tb.insertRow();cab.forEach((c,j)=>{const e=document.createElement('th');e.textContent=c;if(j===0)e.className='l';if(ord){e.classList.add('ord');e.addEventListener('click',()=>ord(j))}tr0.appendChild(e)});
- filas.forEach(x=>{const tr=tb.insertRow();x.forEach((v,j)=>{const e=document.createElement('td');e.textContent=v;if(j===0)e.className='l';tr.appendChild(e)})});box.appendChild(tb);return tb}
-function colorear(tb,col,vals,hex){const mn=Math.min(...vals),mx=Math.max(...vals);[...tb.rows].slice(1).forEach((tr,i)=>{tr.cells[col].style.background=tinte(vals[i],mn,mx,hex)})}
-
-function pResumen(){
- const G=R.filter(r=>r[1]===0),P=R.filter(r=>r[1]===1),ins=suma(R,4),c=$('fc').value,t=$('ft').value;
- const anios=[...new Set(R.map(r=>r[7]))].sort(),ult=anios.at(-1),n18=R.filter(r=>r[7]===ult).length;
- const K=$('kpis');K.textContent='';[['Total de apps',f(R.length)],['% gratis',pct(G.length,R.length)],['Calificación media',R.length?media(R,3).toFixed(2):'—'],['Instalaciones mínimas',f(Math.round(ins/1e6))+' M'],['Precio medio (de pago)',P.length?'US$ '+media(P,5).toFixed(2):'—'],['Reseñas totales',f(Math.round(suma(R,9)/1e6))+' M'],['Tamaño mediano',R.length?mediana(R,6).toFixed(1)+' MB':'—'],['Actualizadas en '+(ult||'—'),pct(n18,R.length)]].forEach(([n,v],i)=>{const e=document.createElement('div');e.className='card kpi';e.style.background=hexA(COL[i%6],.1);const s=document.createElement('span'),b=document.createElement('b');s.textContent=n;b.textContent=v;b.style.color=COL[i%6];e.append(s,b);K.appendChild(e)});
+function render(){
+ const c=$('fc').value,t=$('ft').value,c2=$('fr').value;
+ const R=D.rows.filter(r=>(c===''||r[0]==c)&&(t===''||r[1]==t)&&(c2===''||r[2]==c2));
+ const G=R.filter(r=>r[1]===0),P=R.filter(r=>r[1]===1),ins=suma(R,4);
+ const K=$('kpis');K.textContent='';[['Total de apps',f(R.length)],['% gratis',pct(G.length,R.length)],['Calificación media',R.length?media(R,3).toFixed(2):'—'],['Instalaciones mínimas',f(Math.round(ins/1e6))+' M'],['Precio medio (de pago)',P.length?'US$ '+media(P,5).toFixed(2):'—']].forEach(([n,v])=>{const e=document.createElement('div');e.className='card kpi';const s=document.createElement('span'),b=document.createElement('b');s.textContent=n;b.textContent=v;e.append(s,b);K.appendChild(e)});
  const cat=grupo(R,0,D.C,()=>1),ci=grupo(R,0,D.C,r=>r[4]).map(([n,v])=>[n,Math.round(v/1e6)]);
- horiz('cat',cat.slice(0,10),'Categoría','#257de0');
- const box=$('ins');if(!ci.length)vacio(box);else{horiz('ins',ci.slice(0,10),'Categoría','#f47230');box.querySelector('th:last-child').textContent='Millones'}
- const lim=[0,1e3,1e4,1e5,1e6,1e7,1e8],et=['< 1 K','1 K–10 K','10 K–100 K','100 K–1 M','1 M–10 M','10 M–100 M','≥ 100 M'];
- cols('rango',et,[lim.map((l,i)=>R.filter(r=>r[4]>=l&&(i===6||r[4]<lim[i+1])).length)],['Apps'],['#7b4fd0'],'Rango');
- tablaSimple($('topins'),['App','Categoría','Instalaciones (mín.)','Calif.'],R.slice().sort((a,b)=>b[4]-a[4]||b[9]-a[9]).slice(0,10).map(r=>[r[8],D.C[r[0]],f(r[4]),r[3].toFixed(1)]));
+ horiz('cat',cat.slice(0,10),'Categoría');
+ const box=$('ins');if(!ci.length)vacio(box);else{horiz('ins',ci.slice(0,10),'Categoría');box.querySelector('th:last-child').textContent='Millones'}
+ const notas=[];for(let v=33;v<=50;v++)notas.push(v);
+ cols('cal',notas.map(v=>(v/10).toFixed(1)),[notas.map(v=>R.filter(r=>Math.round(r[3]*10)===v).length)],['Apps'],['var(--s1)'],'Calificación');
+ const tam=[0,10,20,30,40,50,60,70,80,90];
+ cols('tam',tam,[tam.map(m=>R.filter(r=>r[6]>=m&&(m===90||r[6]<m+10)).length)],['Apps'],['var(--s1)'],'Desde (MB)');
+ const anios=[...new Set(R.map(r=>r[7]))].sort();const ys=anios.length?Array.from({length:anios.at(-1)-anios[0]+1},(_,i)=>anios[0]+i):[];
+ cols('anio',ys,[0,1].map(k=>ys.map(y=>R.filter(r=>r[1]===k&&r[7]===y).length)),['Gratis','De pago'],['var(--s1)','var(--s2)'],'Año');
+ horiz('cla',grupo(R,2,D.R,()=>1),'Clasificación');
+ const tp=$('top');tp.textContent='';if(!R.length)vacio(tp);else{const tb=document.createElement('table');[['App','Reseñas'],...R.slice().sort((a,b)=>b[9]-a[9]).slice(0,10).map(r=>[r[8],f(r[9])])].forEach((x,i)=>{const tr=tb.insertRow();x.forEach((v,j)=>{const e=document.createElement(i?'td':'th');e.textContent=v;if(j===0)e.className='l';tr.appendChild(e)})});tp.appendChild(tb)}
  const con=$('con');con.textContent='';const li=x=>{const e=document.createElement('li');e.textContent=x;con.appendChild(e)};
  if(!R.length)return li('Sin datos para esta selección.');
  if(t==='')li(`${pct(G.length,R.length)} de las apps de la selección son gratis (${f(G.length)} de ${f(R.length)}).`);
@@ -163,88 +99,21 @@ function pResumen(){
  if(G.length&&P.length)li(`Calificación media: ${media(G,3).toFixed(2)} en las gratis y ${media(P,3).toFixed(2)} en las de pago.`);
  const top=anios.map(y=>[y,R.filter(r=>r[7]===y).length]).sort((a,b)=>b[1]-a[1])[0];
  li(`${pct(top[1],R.length)} de las apps tuvo su última actualización en ${top[0]}.`);
- const ord=R.map(r=>r[4]).sort((a,b)=>b-a),tot=ord.reduce((x,y)=>x+y,0),k=Math.max(1,Math.floor(ord.length*.01));
- li(`El 1% de las apps más instaladas (${f(k)} apps) concentra ${pct(ord.slice(0,k).reduce((x,y)=>x+y,0),tot)} de las instalaciones mínimas de la selección.`);
-}
-function pCategorias(){
- const m=new Map;R.forEach(r=>{let o=m.get(r[0]);if(!o){o={n:D.C[r[0]],a:0,c:0,i:0,v:0,p:0};m.set(r[0],o)}o.a++;o.c+=r[3];o.i+=r[4];o.v+=r[9];o.p+=r[1]});
- const filas=[...m.values()].map(o=>[o.n,o.a,+(o.c/o.a).toFixed(2),Math.round(o.i/1e6),Math.round(o.v/1e6*10)/10,+(o.p*100/o.a).toFixed(1)]);
- filas.sort((a,b)=>ORD.col===0?ORD.dir*a[0].localeCompare(b[0]):ORD.dir*(a[ORD.col]-b[ORD.col]));
- const tb=tablaSimple($('tcat'),['Categoría','Apps','Calificación media','Instalaciones (M, mín.)','Reseñas (M)','% de pago'],filas.map(x=>[x[0],f(x[1]),x[2].toFixed(2),f(x[3]),x[4].toFixed(1),x[5].toFixed(1)+'%']),j=>{ORD.dir=ORD.col===j?-ORD.dir:(j===0?1:-1);ORD.col=j;pCategorias()});
- if(tb&&filas.length){[[1,'#257de0'],[2,'#2a9d5c'],[3,'#f47230'],[4,'#7b4fd0'],[5,'#d64550']].forEach(([j,h])=>colorear(tb,j,filas.map(x=>x[j]),h))}
- horiz('cla',grupo(R,2,D.R,()=>1),'Clasificación','#7b4fd0');
- const rs=grupo(R,0,D.C,r=>r[9]).map(([n,v])=>[n,Math.round(v/1e6)]);horiz('res',rs.slice(0,10),'Categoría','#2a9d5c');
-}
-function pTipo(){
- const G=R.filter(r=>r[1]===0),P=R.filter(r=>r[1]===1),v=(a,fn)=>a.length?fn(a):'—';
- const tb=tablaSimple($('ttipo'),['Indicador','Gratis','De pago'],[
-  ['Apps',f(G.length),f(P.length)],
-  ['Calificación media',v(G,a=>media(a,3).toFixed(2)),v(P,a=>media(a,3).toFixed(2))],
-  ['Instalaciones medianas (mín.)',v(G,a=>f(mediana(a,4))),v(P,a=>f(mediana(a,4)))],
-  ['Reseñas medianas',v(G,a=>f(mediana(a,9))),v(P,a=>f(mediana(a,9)))],
-  ['Tamaño mediano (MB)',v(G,a=>mediana(a,6).toFixed(1)),v(P,a=>mediana(a,6).toFixed(1))],
-  ['Precio medio (US$)','0.00',v(P,a=>media(a,5).toFixed(2))]]);
- if(tb){[...tb.rows].forEach((tr,i)=>{if(i===0){tr.cells[1].style.cssText='color:#2a9d5c';tr.cells[2].style.cssText='color:#f47230';return}tr.cells[1].style.background=hexA('#2a9d5c',.1);tr.cells[2].style.background=hexA('#f47230',.1)})}
- const lim=[0,1,2,3,4,5,6,7,8,9],et=lim.map(x=>x===9?'9 o más':x+'–'+(x+1));
- cols('pre',et,[lim.map(x=>P.filter(r=>r[5]>x&&(x===9||r[5]<=x+1)).length)],['Apps'],['#f47230'],'Precio (US$)');
- const an=[...new Set(R.map(r=>r[7]))].sort(),ys=an.length?Array.from({length:an.at(-1)-an[0]+1},(_,i)=>an[0]+i):[];
- cols('anio',ys,[0,1].map(k=>ys.map(y=>R.filter(r=>r[1]===k&&r[7]===y).length)),['Gratis','De pago'],['#2a9d5c','#f47230'],'Año');
- tablaSimple($('toppago'),['App','Categoría','Precio (US$)','Instalaciones (mín.)','Calif.'],P.slice().sort((a,b)=>b[4]-a[4]||b[9]-a[9]).slice(0,10).map(r=>[r[8],D.C[r[0]],r[5].toFixed(2),f(r[4]),r[3].toFixed(1)]));
-}
-function pCal(){
- const notas=[];for(let v=33;v<=50;v++)notas.push(v);
- cols('cal',notas.map(v=>(v/10).toFixed(1)),[notas.map(v=>R.filter(r=>Math.round(r[3]*10)===v).length)],['Apps'],['#17a2a2'],'Calificación');
- const tam=[0,10,20,30,40,50,60,70,80,90];
- cols('tam',tam,[tam.map(m=>R.filter(r=>r[6]>=m&&(m===90||r[6]<m+10)).length)],['Apps'],['#7b4fd0'],'Desde (MB)');
- const an=[...new Set(R.map(r=>r[7]))].sort();
- const t1=tablaSimple($('calanio'),['Año','Apps','Calificación media'],an.map(y=>{const a=R.filter(r=>r[7]===y);return[y,f(a.length),media(a,3).toFixed(2)]}));
- if(t1)colorear(t1,2,an.map(y=>media(R.filter(r=>r[7]===y),3)),'#257de0');
- const cl=[...new Set(R.map(r=>r[2]))].sort((a,b)=>D.R[a].localeCompare(D.R[b]));
- const t2=tablaSimple($('calcla'),['Clasificación','Apps','Calificación media','Instalaciones medianas'],cl.map(k=>{const a=R.filter(r=>r[2]===k);return[D.R[k],f(a.length),media(a,3).toFixed(2),f(mediana(a,4))]}));
- if(t2)colorear(t2,2,cl.map(k=>media(R.filter(r=>r[2]===k),3)),'#f47230');
-}
-function pExp(){
- const q=$('bq').value.trim().toLowerCase(),o=+$('bo').value;
- const A=R.filter(r=>!q||r[8].toLowerCase().includes(q)).sort((a,b)=>b[o]-a[o]);
- $('bcount').textContent=`${f(A.length)} apps coinciden. Se muestran las primeras ${Math.min(25,A.length)}.`;
- const tb=tablaSimple($('tapps'),['App','Categoría','Tipo','Calificación','Instalaciones (mín.)','Reseñas','Precio (US$)','Año'],A.slice(0,25).map(r=>[r[8],D.C[r[0]],r[1]?'De pago':'Gratis',r[3].toFixed(1),f(r[4]),f(r[9]),r[5].toFixed(2),r[7]]));
- if(tb)[...tb.rows].slice(1).forEach(tr=>{const c=tr.cells[2];c.style.color=c.textContent==='Gratis'?'#2a9d5c':'#f47230';c.style.fontWeight='600';const k=+tr.cells[3].textContent;tr.cells[3].style.color=k>=4.5?'#2a9d5c':(k<4?'#d64550':'')})
-}
-function pDatos(){
- let resto=+CAL[1][1];const items=[[CAL[1][0],resto]];
- CAL.slice(2).forEach(([p,n])=>{if(p.startsWith('Eliminadas')){resto-=+n;items.push(['Tras quitar: '+p.replace('Eliminadas: ',''),resto])}});
- horiz('casc',items,'Etapa','#2a9d5c');
-}
-const PAG={resumen:['Resumen',pResumen,'#257de0'],categorias:['Categorías',pCategorias,'#2a9d5c'],tipo:['Gratis vs pago',pTipo,'#f47230'],calidad_apps:['Calificación y tamaño',pCal,'#7b4fd0'],explorador:['Explorador de apps',pExp,'#17a2a2'],datos:['Calidad de datos',pDatos,'#d64550']};
-function render(){
- if(!D)return;
- const c=$('fc').value,t=$('ft').value,c2=$('fr').value;
- R=D.rows.filter(r=>(c===''||r[0]==c)&&(t===''||r[1]==t)&&(c2===''||r[2]==c2));
- PAG[PAGINA][1]();
-}
-function ir(){
- const h=location.hash.slice(1);PAGINA=PAG[h]?h:'resumen';
- document.querySelectorAll('.pg').forEach(e=>e.classList.toggle('on',e.id==='pg-'+PAGINA));
- document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===PAGINA));
- $('filtros').style.display=PAGINA==='datos'?'none':'';
- render();
 }
 function arrancar(apps,calidad,man){
- MAN=man;CAL=calidad;const h=apps[0],ix=n=>h.indexOf(n),B=apps.slice(1);
+ const h=apps[0],ix=n=>h.indexOf(n),B=apps.slice(1);
  const C=[...new Set(B.map(r=>r[ix('categoria')]))].sort(),Rr=[...new Set(B.map(r=>r[ix('clasificacion')]))].sort();
  const nom=C.map(c=>c.replace(/_/g,' ').toLowerCase().replace(/(^| )\w/g,m=>m.toUpperCase()));
  D={C:nom,R:Rr,rows:B.map(r=>[C.indexOf(r[ix('categoria')]),r[ix('tipo')]==='Gratis'?0:1,Rr.indexOf(r[ix('clasificacion')]),+r[ix('calificacion')],+r[ix('instalaciones')],+r[ix('precio_usd')],+r[ix('tamano_mb')],+r[ix('anio_actualizacion')],r[ix('app')],+r[ix('resenas')]])};
  opt($('fc'),'','Todas');D.C.forEach((c,i)=>opt($('fc'),i,c));opt($('fr'),'','Todas');D.R.forEach((c,i)=>opt($('fr'),i,c));
- const nav=$('nav');Object.entries(PAG).forEach(([k,v])=>{const a=document.createElement('a');a.href='#'+k;a.dataset.p=k;const d=document.createElement('i');d.style.background=v[2];const s=document.createElement('span');s.textContent=v[0];a.append(d,s);nav.appendChild(a)});
+ $('sub').textContent=`Datos cargados dinámicamente desde docs/data (generados el ${man.generado_utc.slice(0,10)}). Dataset: ${man.dataset} · ${f(man.filas_origen)} filas de origen → ${f(man.filas_dashboard)} apps limpias. Datos hasta 2018.`;
+ $('pie').textContent='Origen de los datos: '+man.origen_datos+' · SHA-256 del origen: '+man.sha256_origen.slice(0,12)+'…';
  const cb=$('cal2'),tb=document.createElement('table');calidad.forEach((x,i)=>{const tr=tb.insertRow();x.forEach((v,j)=>{const e=document.createElement(i?'td':'th');e.textContent=(i&&j===1)?f(+v):(i===0?(j?'Filas':'Paso'):v);if(j===0)e.className='l';tr.appendChild(e)})});cb.appendChild(tb);
- const og=$('origen');[['Dataset',man.dataset],['Origen de los datos',man.origen_datos],['Filas de origen',f(man.filas_origen)],['Apps limpias en el dashboard',f(man.filas_dashboard)],['Generado (UTC)',man.generado_utc.slice(0,19).replace('T',' ')],['SHA-256 del origen',man.sha256_origen.slice(0,16)+'…']].forEach(([k,v])=>{const e=document.createElement('li');e.textContent=k+': '+v;og.appendChild(e)});
  ['fc','ft','fr'].forEach(i=>$(i).addEventListener('change',render));
  $('rs').addEventListener('click',()=>{['fc','ft','fr'].forEach(i=>$(i).value='');render()});
- $('bq').addEventListener('input',render);$('bo').addEventListener('change',render);
- let to;addEventListener('resize',()=>{clearTimeout(to);to=setTimeout(render,150)});
- addEventListener('hashchange',ir);ir();
+ let to;addEventListener('resize',()=>{clearTimeout(to);to=setTimeout(render,150)});render();
 }
 Promise.all([get('data/apps_dashboard.csv').then(r=>r.text()).then(csv),get('data/calidad_resumen.csv').then(r=>r.text()).then(csv),get('data/manifest.json').then(r=>r.json())])
  .then(([a,c,m])=>arrancar(a,c,m))
- .catch(e=>{const d=document.createElement('div');d.className='estado';d.textContent='No se pudieron cargar los datos. Error: '+e.message+'. Si abriste el archivo con doble clic (file://), el navegador bloquea la carga: ejecuta "python -m http.server" dentro de la carpeta docs y abre http://localhost:8000. En GitHub Pages funciona directo.';$('estado').appendChild(d)});
+ .catch(e=>{$('sub').textContent='No se pudieron cargar los datos.';const d=document.createElement('div');d.className='estado';d.textContent='Error: '+e.message+'. Si abriste el archivo con doble clic (file://), el navegador bloquea la carga: ejecuta "python -m http.server" dentro de la carpeta docs y abre http://localhost:8000. En GitHub Pages funciona directo.';$('estado').appendChild(d)});
 </script></body></html>
