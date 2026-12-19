@@ -28,3 +28,6 @@ El notebook 01 usa la API de Kaggle y, si no hay acceso, la copia de `data/raw/`
 3. La URL será `https://USUARIO.github.io/REPO/`.
 
 Para actualizar: reejecuta el pipeline, haz commit de `docs/data/` y push.
+
+
+El dashboard tiene seis páginas (Resumen, Categorías, Gratis vs pago, Calificación y tamaño, Explorador de apps y Calidad de datos), con filtros compartidos.
