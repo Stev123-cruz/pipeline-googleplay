@@ -11,6 +11,8 @@ Dataset: [lava18/google-play-store-apps](https://www.kaggle.com/datasets/lava18/
 | `data/raw/` | dato crudo y `_extraction_log.json` (linaje, SHA-256) |
 | `data/clean/` | `apps_limpias.csv` y reportes de calidad |
 | `data/warehouse/` | `googleplay.db` (SQLite con PK/FK/CHECK) y `googleplay_tablas.xlsx` |
+| `data/figures/` | gráficos PNG generados por los notebooks |
+| `img/` | diagramas (arquitectura, modelo, cascada) que se muestran dentro de los notebooks |
 | `docs/` | sitio de GitHub Pages: `index.html` + `data/` (lo que lee el dashboard) |
 
 ## Ejecutar

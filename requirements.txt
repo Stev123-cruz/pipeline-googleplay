@@ -5,3 +5,4 @@ kagglehub
 nbformat
 nbclient
 ipykernel
+matplotlib
