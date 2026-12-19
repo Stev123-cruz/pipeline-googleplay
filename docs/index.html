@@ -19,22 +19,29 @@ details{margin-top:8px;font-size:12px;color:var(--tx2)}table{border-collapse:col
 li{margin:6px 0}
 .estado{padding:10px 14px;border-radius:8px;background:#fff3cd;margin:12px 0}.pie{color:var(--tx2);font-size:12px;margin-top:18px}
 td.l,th.l{text-align:left}
-.nav{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 0;border-bottom:1px solid var(--grid)}
-.nav a{padding:9px 14px;text-decoration:none;color:var(--tx2);border-bottom:2px solid transparent;margin-bottom:-1px}
-.nav a:hover{color:var(--tx)}.nav a.on{color:var(--tx);font-weight:600;border-color:var(--s1)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.lat{background:#fff;border-right:1px solid var(--grid);padding:20px 16px;position:sticky;top:0;align-self:start;height:100vh;overflow:auto}
+.lat h1{font-size:19px;margin:0 0 18px}.lat h3{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);margin:22px 0 10px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{padding:9px 12px;text-decoration:none;color:var(--tx2);border-radius:6px;border-left:3px solid transparent}
+.nav a:hover{background:var(--bg);color:var(--tx)}.nav a.on{background:#eaf2fc;color:var(--tx);font-weight:600;border-left-color:var(--s1)}
+.panelf>div{margin-bottom:10px}.panelf select,.panelf button{width:100%;min-width:0}.panelf button{margin-top:4px}
+main{max-width:none;margin:0;padding:20px 24px}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.lat{position:static;height:auto;border-right:0;border-bottom:1px solid var(--grid)}.nav{flex-direction:row;flex-wrap:wrap}}
 .pg{display:none}.pg.on{display:block}
 .tabla-scroll{overflow-x:auto}.tabla-scroll table{width:100%}
 th.ord{cursor:pointer;user-select:none}th.ord:hover{color:var(--s1)}
 input[type=search]{font:inherit;padding:6px 10px;border:1px solid #ccc;border-radius:6px;min-width:260px;background:#fff}
-.nota{color:var(--tx2);font-size:12px;margin:8px 0 0}</style></head><body><main>
+.nota{color:var(--tx2);font-size:12px;margin:8px 0 0}</style></head><body><div class="layout"><aside class="lat">
 <h1>Apps de Google Play</h1>
 <nav class="nav" id="nav"></nav>
-<div id="estado"></div>
-<div class="filtros" id="filtros">
+<div class="panelf" id="filtros"><h3>Filtros</h3>
 <div><label for="fc">Categoría</label><select id="fc"></select></div>
 <div><label for="ft">Tipo</label><select id="ft"><option value="">Todos</option><option value="0">Gratis</option><option value="1">De pago</option></select></div>
 <div><label for="fr">Clasificación</label><select id="fr"></select></div>
 <button id="rs">Limpiar filtros</button></div>
+</aside><main>
+<div id="estado"></div>
 
 <section class="pg" id="pg-resumen">
 <div class="kpis" id="kpis"></div>
@@ -88,7 +95,7 @@ input[type=search]{font:inherit;padding:6px 10px;border:1px solid #ccc;border-ra
 </ul></div>
 </div></section>
 
-<div class="pie" id="pie"></div></main><div id="tip"></div>
+</main></div><div id="tip"></div>
 <script>
 const $=i=>document.getElementById(i), f=n=>n.toLocaleString('es-PE'), pct=(a,b)=>b?(a*100/b).toFixed(1)+'%':'—';
 function opt(s,v,t){const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)}
@@ -202,7 +209,6 @@ function arrancar(apps,calidad,man){
  D={C:nom,R:Rr,rows:B.map(r=>[C.indexOf(r[ix('categoria')]),r[ix('tipo')]==='Gratis'?0:1,Rr.indexOf(r[ix('clasificacion')]),+r[ix('calificacion')],+r[ix('instalaciones')],+r[ix('precio_usd')],+r[ix('tamano_mb')],+r[ix('anio_actualizacion')],r[ix('app')],+r[ix('resenas')]])};
  opt($('fc'),'','Todas');D.C.forEach((c,i)=>opt($('fc'),i,c));opt($('fr'),'','Todas');D.R.forEach((c,i)=>opt($('fr'),i,c));
  const nav=$('nav');Object.entries(PAG).forEach(([k,v])=>{const a=document.createElement('a');a.href='#'+k;a.dataset.p=k;a.textContent=v[0];nav.appendChild(a)});
- $('pie').textContent='Origen de los datos: '+man.origen_datos+' · Datos hasta 2018.';
  const cb=$('cal2'),tb=document.createElement('table');calidad.forEach((x,i)=>{const tr=tb.insertRow();x.forEach((v,j)=>{const e=document.createElement(i?'td':'th');e.textContent=(i&&j===1)?f(+v):(i===0?(j?'Filas':'Paso'):v);if(j===0)e.className='l';tr.appendChild(e)})});cb.appendChild(tb);
  const og=$('origen');[['Dataset',man.dataset],['Origen de los datos',man.origen_datos],['Filas de origen',f(man.filas_origen)],['Apps limpias en el dashboard',f(man.filas_dashboard)],['Generado (UTC)',man.generado_utc.slice(0,19).replace('T',' ')],['SHA-256 del origen',man.sha256_origen.slice(0,16)+'…']].forEach(([k,v])=>{const e=document.createElement('li');e.textContent=k+': '+v;og.appendChild(e)});
  ['fc','ft','fr'].forEach(i=>$(i).addEventListener('change',render));
