@@ -1,12 +1,12 @@
 {
-  "generado_utc": "2026-12-19T03:46:56+00:00",
-  "origen_datos": "COPIA LOCAL en data/raw (ProxyError al conectar con Kaggle)",
+  "generado_utc": "2026-12-19T04:56:19+00:00",
+  "origen_datos": "API de Kaggle (kagglehub)",
   "dataset": "lava18/google-play-store-apps",
   "filas_origen": 10841,
   "filas_dashboard": 7637,
   "sha256_origen": "3e438f48161961933d26e99a8d9fc8ed79edfaa9fb34f8838e1ab4ec7a9fab91",
   "archivos": {
-    "apps_dashboard.csv": 612498,
+    "apps_dashboard.csv": 612491,
     "calidad_resumen.csv": 157,
     "kpi_por_categoria.csv": 1500,
     "kpi_resumen.csv": 186
