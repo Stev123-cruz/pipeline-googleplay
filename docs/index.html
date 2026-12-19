@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard - Apps de Google Play</title>
+<style>
+:root{--bg:#f5f5f3;--card:#fff;--tx:#191919;--tx2:#666;--grid:#e6e6e3;--s1:#257de0;--s2:#f47230}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:1180px;margin:auto;padding:20px}h1{font-size:24px;margin:0 0 4px}h2{font-size:15px;margin:0 0 10px}.sub{color:var(--tx2)}
+.filtros{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}label{font-size:12px;color:var(--tx2);display:block}
+select,button{font:inherit;padding:6px 10px;border:1px solid #ccc;border-radius:6px;background:#fff;min-width:150px}button{min-width:0;align-self:end;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{background:var(--card);border-radius:10px;padding:16px;box-shadow:0 1px 3px #0001;min-width:0}
+.kpi b{display:block;font-size:28px;margin-top:4px}.kpi span{color:var(--tx2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px;margin-top:12px}
+.ancho{grid-column:1/-1}
+svg{width:100%;display:block;overflow:visible}svg text{font-size:11px;fill:var(--tx2)}
+.leg{display:flex;gap:16px;margin-bottom:6px;font-size:12px;color:var(--tx2)}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+details{margin-top:8px;font-size:12px;color:var(--tx2)}table{border-collapse:collapse;margin-top:6px}td,th{border-bottom:1px solid var(--grid);padding:3px 10px;text-align:right}td:first-child,th:first-child{text-align:left}
+#tip{position:fixed;pointer-events:none;background:#191919;color:#fff;padding:6px 9px;border-radius:6px;font-size:12px;display:none;z-index:9}
+li{margin:6px 0}
+.estado{padding:10px 14px;border-radius:8px;background:#fff3cd;margin:12px 0}.pie{color:var(--tx2);font-size:12px;margin-top:14px}
+.flujo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--tx2);margin-top:6px}.flujo b{background:#fff;border:1px solid var(--grid);border-radius:6px;padding:3px 8px;color:var(--tx)}
+td.l,th.l{text-align:left}</style></head><body><main>
+<h1>Apps de Google Play</h1>
+<div class="sub" id="sub">Cargando datos…</div>
+<div class="flujo"><b>Kaggle API</b>→<b>01 Extracción</b>→<b>02 Limpieza</b>→<b>03 SQLite + Excel</b>→<b>04 KPIs + CSV</b>→<b>Este dashboard</b></div>
+<div id="estado"></div>
+<div class="filtros">
+<div><label for="fc">Categoría</label><select id="fc"></select></div>
+<div><label for="ft">Tipo</label><select id="ft"><option value="">Todos</option><option value="0">Gratis</option><option value="1">De pago</option></select></div>
+<div><label for="fr">Clasificación</label><select id="fr"></select></div>
+<button id="rs">Limpiar filtros</button></div>
+<div class="kpis" id="kpis"></div>
+<div class="grid">
+<div class="card"><h2>Top 10 categorías por número de apps</h2><div id="cat"></div></div>
+<div class="card"><h2>Top 10 categorías por instalaciones (millones, mínimo)</h2><div id="ins"></div></div>
+<div class="card"><h2>Distribución de calificaciones</h2><div id="cal"></div></div>
+<div class="card"><h2>Distribución de tamaño (MB; incluye valores imputados)</h2><div id="tam"></div></div>
+<div class="card ancho"><h2>Apps por año de última actualización</h2><div class="leg"><span><i style="background:var(--s1)"></i>Gratis</span><span><i style="background:var(--s2)"></i>De pago</span></div><div id="anio"></div></div>
+<div class="card"><h2>Apps por clasificación de contenido</h2><div id="cla"></div></div>
+<div class="card"><h2>Conclusiones de la selección</h2><ul id="con"></ul></div>
+<div class="card"><h2>Top 10 apps por reseñas</h2><div id="top"></div></div>
+<div class="card"><h2>Calidad de datos: del origen al dashboard</h2><div id="cal2"></div></div>
+</div><div class="pie" id="pie"></div></main><div id="tip"></div>
+<script>
+const $=i=>document.getElementById(i), f=n=>n.toLocaleString('es-PE'), pct=(a,b)=>b?(a*100/b).toFixed(1)+'%':'—';
+function opt(s,v,t){const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)}
+const tip=$('tip');
+function el(p,n,a){const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+function hover(e,t){e.addEventListener('mousemove',ev=>{tip.style.display='block';tip.textContent=t;tip.style.left=Math.min(ev.clientX+12,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=ev.clientY+12+'px'});e.addEventListener('mouseleave',()=>tip.style.display='none')}
+function bar(s,x,y,w,h,c,t,horiz){if(w<=0||h<=0)return;const r=Math.min(4,horiz?w:h,(horiz?h:w)/2);
+ const d=horiz?`M${x},${y}h${w-r}q${r},0 ${r},${r}v${h-2*r}q0,${r} ${-r},${r}h${-(w-r)}z`:`M${x},${y+h}v${-(h-r)}q0,${-r} ${r},${-r}h${w-2*r}q${r},0 ${r},${r}v${h-r}z`;
+ hover(el(s,'path',{d,fill:c}),t)}
+function txt(s,x,y,t,a){el(s,'text',{x,y,'text-anchor':a||'start'}).textContent=t}
+function tabla(box,cab,filas){const d=document.createElement('details'),s=document.createElement('summary');s.textContent='Ver tabla';d.appendChild(s);const t=document.createElement('table');
+ [cab,...filas].forEach((r,i)=>{const tr=t.insertRow();r.forEach(v=>{const c=document.createElement(i?'td':'th');c.textContent=v;tr.appendChild(c)})});d.appendChild(t);box.appendChild(d)}
+function vacio(box){box.textContent='Sin datos para esta selección.'}
+function svg(box,h){box.textContent='';const W=Math.max(box.clientWidth,280);return[el(box,'svg',{viewBox:`0 0 ${W} ${h}`,height:h}),W]}
+function horiz(id,items,cab){const box=$(id);if(!items.length)return vacio(box);const[s,W]=svg(box,items.length*26),L=150,mx=Math.max(1,...items.map(i=>i[1]));
+ items.forEach(([n,v],i)=>{const w=(W-L-50)*v/mx;txt(s,L-8,i*26+16,n.length>25?n.slice(0,24)+'…':n,'end');bar(s,L,i*26+4,w,18,'var(--s1)',`${n}: ${f(v)}`,true);txt(s,L+w+6,i*26+17,f(v))});
+ tabla(box,[cab,'Títulos'],items)}
+function cols(id,labels,series,names,colors,cab){const box=$(id),tot=labels.map((_,i)=>series.reduce((a,s)=>a+s[i],0));if(!tot.some(v=>v))return vacio(box);
+ const H=220,[s,W]=svg(box,H),L=38,B=20,mx=Math.max(...tot),paso=(W-L)/labels.length,an=Math.min(paso-2,46);
+ for(let g=0;g<=4;g++){const v=Math.round(mx*g/4),y=H-B-(H-B-14)*v/mx;el(s,'line',{x1:L,x2:W,y1:y,y2:y,stroke:'var(--grid)'});txt(s,L-6,y+4,f(v),'end')}
+ const salto=Math.ceil(labels.length*46/(W-L));
+ labels.forEach((l,i)=>{let y=H-B;const x=L+i*paso+(paso-an)/2;series.forEach((se,k)=>{const h=(H-B-14)*se[i]/mx;if(!h)return;const ultimo=series.slice(k+1).every(z=>!z[i]),t=`${l} · ${names[k]}: ${f(se[i])}`;y-=h;
+  if(ultimo)bar(s,x,y,an,h,colors[k],t);else hover(el(s,'rect',{x,y:y+2,width:an,height:Math.max(h-2,0),fill:colors[k]}),t)});
+  if(i%salto===0)txt(s,x+an/2,H-5,l,'middle')});
+ tabla(box,[cab,...names,...(names.length>1?['Total']:[])],labels.map((l,i)=>[l,...series.map(z=>z[i]),...(names.length>1?[tot[i]]:[])]))}
+
+
+function csv(t){const out=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+ if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+ else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';if(r.length>1||r[0]!=='')out.push(r);r=[]}else c+=ch}
+ if(c!==''||r.length){r.push(c);out.push(r)}return out}
+const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u+' → HTTP '+r.status);return r});
+let D,NE=-1;
+const suma=(a,i)=>a.reduce((x,r)=>x+r[i],0), media=(a,i)=>a.length?suma(a,i)/a.length:0;
+function grupo(rows,i,nombres,val){const m=new Map;rows.forEach(r=>m.set(r[i],(m.get(r[i])||0)+val(r)));return[...m].map(([k,v])=>[nombres[k],v]).sort((a,b)=>b[1]-a[1])}
+function render(){
+ const c=$('fc').value,t=$('ft').value,c2=$('fr').value;
+ const R=D.rows.filter(r=>(c===''||r[0]==c)&&(t===''||r[1]==t)&&(c2===''||r[2]==c2));
+ const G=R.filter(r=>r[1]===0),P=R.filter(r=>r[1]===1),ins=suma(R,4);
+ const K=$('kpis');K.textContent='';[['Total de apps',f(R.length)],['% gratis',pct(G.length,R.length)],['Calificación media',R.length?media(R,3).toFixed(2):'—'],['Instalaciones mínimas',f(Math.round(ins/1e6))+' M'],['Precio medio (de pago)',P.length?'US$ '+media(P,5).toFixed(2):'—']].forEach(([n,v])=>{const e=document.createElement('div');e.className='card kpi';const s=document.createElement('span'),b=document.createElement('b');s.textContent=n;b.textContent=v;e.append(s,b);K.appendChild(e)});
+ const cat=grupo(R,0,D.C,()=>1),ci=grupo(R,0,D.C,r=>r[4]).map(([n,v])=>[n,Math.round(v/1e6)]);
+ horiz('cat',cat.slice(0,10),'Categoría');
+ const box=$('ins');if(!ci.length)vacio(box);else{horiz('ins',ci.slice(0,10),'Categoría');box.querySelector('th:last-child').textContent='Millones'}
+ const notas=[];for(let v=33;v<=50;v++)notas.push(v);
+ cols('cal',notas.map(v=>(v/10).toFixed(1)),[notas.map(v=>R.filter(r=>Math.round(r[3]*10)===v).length)],['Apps'],['var(--s1)'],'Calificación');
+ const tam=[0,10,20,30,40,50,60,70,80,90];
+ cols('tam',tam,[tam.map(m=>R.filter(r=>r[6]>=m&&(m===90||r[6]<m+10)).length)],['Apps'],['var(--s1)'],'Desde (MB)');
+ const anios=[...new Set(R.map(r=>r[7]))].sort();const ys=anios.length?Array.from({length:anios.at(-1)-anios[0]+1},(_,i)=>anios[0]+i):[];
+ cols('anio',ys,[0,1].map(k=>ys.map(y=>R.filter(r=>r[1]===k&&r[7]===y).length)),['Gratis','De pago'],['var(--s1)','var(--s2)'],'Año');
+ horiz('cla',grupo(R,2,D.R,()=>1),'Clasificación');
+ const tp=$('top');tp.textContent='';if(!R.length)vacio(tp);else{const tb=document.createElement('table');[['App','Reseñas'],...R.slice().sort((a,b)=>b[9]-a[9]).slice(0,10).map(r=>[r[8],f(r[9])])].forEach((x,i)=>{const tr=tb.insertRow();x.forEach((v,j)=>{const e=document.createElement(i?'td':'th');e.textContent=v;if(j===0)e.className='l';tr.appendChild(e)})});tp.appendChild(tb)}
+ const con=$('con');con.textContent='';const li=x=>{const e=document.createElement('li');e.textContent=x;con.appendChild(e)};
+ if(!R.length)return li('Sin datos para esta selección.');
+ if(t==='')li(`${pct(G.length,R.length)} de las apps de la selección son gratis (${f(G.length)} de ${f(R.length)}).`);
+ if(c===''){li(`${cat[0][0]} es la categoría con más apps: ${f(cat[0][1])} (${pct(cat[0][1],R.length)}).`);li(`${ci[0][0]} acumula más instalaciones: al menos ${f(ci[0][1])} millones.`)}
+ if(G.length&&P.length)li(`Calificación media: ${media(G,3).toFixed(2)} en las gratis y ${media(P,3).toFixed(2)} en las de pago.`);
+ const top=anios.map(y=>[y,R.filter(r=>r[7]===y).length]).sort((a,b)=>b[1]-a[1])[0];
+ li(`${pct(top[1],R.length)} de las apps tuvo su última actualización en ${top[0]}.`);
+}
+function arrancar(apps,calidad,man){
+ const h=apps[0],ix=n=>h.indexOf(n),B=apps.slice(1);
+ const C=[...new Set(B.map(r=>r[ix('categoria')]))].sort(),Rr=[...new Set(B.map(r=>r[ix('clasificacion')]))].sort();
+ const nom=C.map(c=>c.replace(/_/g,' ').toLowerCase().replace(/(^| )\w/g,m=>m.toUpperCase()));
+ D={C:nom,R:Rr,rows:B.map(r=>[C.indexOf(r[ix('categoria')]),r[ix('tipo')]==='Gratis'?0:1,Rr.indexOf(r[ix('clasificacion')]),+r[ix('calificacion')],+r[ix('instalaciones')],+r[ix('precio_usd')],+r[ix('tamano_mb')],+r[ix('anio_actualizacion')],r[ix('app')],+r[ix('resenas')]])};
+ opt($('fc'),'','Todas');D.C.forEach((c,i)=>opt($('fc'),i,c));opt($('fr'),'','Todas');D.R.forEach((c,i)=>opt($('fr'),i,c));
+ $('sub').textContent=`Datos cargados dinámicamente desde docs/data (generados el ${man.generado_utc.slice(0,10)}). Dataset: ${man.dataset} · ${f(man.filas_origen)} filas de origen → ${f(man.filas_dashboard)} apps limpias. Datos hasta 2018.`;
+ $('pie').textContent='Origen de los datos: '+man.origen_datos+' · SHA-256 del origen: '+man.sha256_origen.slice(0,12)+'…';
+ const cb=$('cal2'),tb=document.createElement('table');calidad.forEach((x,i)=>{const tr=tb.insertRow();x.forEach((v,j)=>{const e=document.createElement(i?'td':'th');e.textContent=(i&&j===1)?f(+v):(i===0?(j?'Filas':'Paso'):v);if(j===0)e.className='l';tr.appendChild(e)})});cb.appendChild(tb);
+ ['fc','ft','fr'].forEach(i=>$(i).addEventListener('change',render));
+ $('rs').addEventListener('click',()=>{['fc','ft','fr'].forEach(i=>$(i).value='');render()});
+ let to;addEventListener('resize',()=>{clearTimeout(to);to=setTimeout(render,150)});render();
+}
+Promise.all([get('data/apps_dashboard.csv').then(r=>r.text()).then(csv),get('data/calidad_resumen.csv').then(r=>r.text()).then(csv),get('data/manifest.json').then(r=>r.json())])
+ .then(([a,c,m])=>arrancar(a,c,m))
+ .catch(e=>{$('sub').textContent='No se pudieron cargar los datos.';const d=document.createElement('div');d.className='estado';d.textContent='Error: '+e.message+'. Si abriste el archivo con doble clic (file://), el navegador bloquea la carga: ejecuta "python -m http.server" dentro de la carpeta docs y abre http://localhost:8000. En GitHub Pages funciona directo.';$('estado').appendChild(d)});
+</script></body></html>
